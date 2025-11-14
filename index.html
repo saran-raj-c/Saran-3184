@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MechEngAI - Mechanical Engineering Chatbot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        #chat-window::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-window::-webkit-scrollbar-track {
+            background: #2d3748; /* gray-800 */
+        }
+        #chat-window::-webkit-scrollbar-thumb {
+            background: #4a5568; /* gray-600 */
+            border-radius: 3px;
+        }
+        /* Style for bot messages (rendered from Markdown) */
+        .bot-message p {
+            margin-bottom: 0.75rem; /* 12px */
+        }
+        .bot-message ul, .bot-message ol {
+            margin-left: 1.25rem; /* 20px */
+            margin-bottom: 0.75rem;
+            list-style: revert;
+        }
+        .bot-message li {
+            margin-bottom: 0.25rem;
+        }
+        .bot-message code {
+            background-color: #1a202c; /* gray-900 */
+            padding: 0.1rem 0.25rem;
+            border-radius: 0.25rem;
+            font-family: monospace;
+        }
+        .bot-message pre {
+            background-color: #1a202c; /* gray-900 */
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex flex-col h-screen font-sans">
+
+    <header class="bg-gray-800 shadow-md p-4">
+        <h1 class="text-2xl font-bold text-center text-blue-400">MechEngAI</h1>
+        <p class="text-center text-sm text-gray-400">Your Mechanical Engineering AI Assistant</p>
+    </header>
+
+    <main id="chat-window" class="flex-grow p-6 overflow-y-auto space-y-4">
+        <div class="bot-message bg-gray-700 p-4 rounded-lg rounded-bl-none max-w-xl">
+            <p>Hello! I'm MechEngAI. Ask me anything about mechanical engineering. Try keywords like "thermodynamics", "fluid mechanics", "additive manufacturing", "AI", "CAD", "CNC", or "heat treatment".</p>
+            <p class="text-sm text-gray-400">(Note: I am a simple demo bot and will provide pre-written information based on keywords.)</p>
+        </div>
+    </main>
+
+    <form id="input-form" class="bg-gray-800 p-4 shadow-inner">
+        <div class="flex rounded-lg shadow">
+            <input type="text" id="message-input" class="flex-grow p-3 bg-gray-700 border-none rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ask about Strength of Materials, AI in robotics...">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-r-lg font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">
+                Send
+            </button>
+        </div>
+    </form>
+
+    <script>
+        // --- 1. DOM ELEMENTS ---
+        const chatWindow = document.getElementById('chat-window');
+        const inputForm = document.getElementById('input-form');
+        const messageInput = document.getElementById('message-input');
+
+        // --- 2. EVENT LISTENERS ---
+        inputForm.addEventListener('submit', handleSend);
+
+        function handleSend(e) {
+            e.preventDefault();
+            const prompt = messageInput.value.trim();
+            if (!prompt) return;
+
+            // Add user message to chat
+            addMessageToChat('user', prompt);
+            
+            // Clear input
+            messageInput.value = '';
+
+            // Get and display the bot's response
+            // We use a short delay to make it feel more "real"
+            setTimeout(() => {
+                const responseText = getSimpleBotResponse(prompt);
+                // Use marked.parse to convert Markdown to HTML
+                const htmlContent = marked.parse(responseText);
+                addMessageToChat('bot', htmlContent);
+            }, 500); // 0.5 second delay
+        }
+
+        // --- 3. CHAT FUNCTIONS ---
+
+        function addMessageToChat(role, htmlContent) {
+            const messageDiv = document.createElement('div');
+            const messageClasses = role === 'user' 
+                ? 'user-message bg-blue-600 p-4 rounded-lg rounded-br-none max-w-xl self-end'
+                : 'bot-message bg-gray-700 p-4 rounded-lg rounded-bl-none max-w-xl self-start';
+            
+            messageDiv.className = messageClasses;
+            
+            if (role === 'user') {
+                const p = document.createElement('p');
+                p.textContent = htmlContent; // User text is plain text
+                messageDiv.appendChild(p);
+            } else {
+                messageDiv.innerHTML = htmlContent; // Bot text is rendered HTML from Markdown
+            }
+
+            chatWindow.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        // --- 4. SIMPLE KEYWORD-BASED BOT LOGIC ---
+        // This function contains all the "knowledge" of the bot.
+        function getSimpleBotResponse(prompt) {
+            const lowerPrompt = prompt.toLowerCase();
+
+            // --- General Greetings ---
+            if (lowerPrompt.includes("hello") || lowerPrompt.includes("hi") || lowerPrompt.includes("hey")) {
+                return "Hello! What mechanical engineering topic can I tell you about?";
+            }
+            
+            if (lowerPrompt.includes("how are you")) {
+                return "I'm a set of JavaScript functions, so I'm running perfectly! What can I help you with?";
+            }
+            
+            if (lowerPrompt.includes("thank you") || lowerPrompt.includes("thanks")) {
+                return "You're welcome! Let me know if you have more questions.";
+            }
+
+            // --- NEW: Software & Tools ---
+            if (lowerPrompt.includes("software") || lowerPrompt.includes("tools") || lowerPrompt.includes("cad") || lowerPrompt.includes("cae") || lowerPrompt.includes("cam")) {
+                return `**Simulation and Design Software** is critical in modern mechanical engineering. These tools are often grouped:
+* **CAD (Computer-Aided Design):** Used to create 2D drawings and 3D models of parts and assemblies.
+    * **Examples:** SolidWorks, Autodesk Inventor, AutoCAD, CATIA, Siemens NX.
+* **CAE (Computer-Aided Engineering):** Used to simulate and analyze the performance of a design. This saves time and money on physical prototypes.
+    * **Examples:** ANSYS (for FEA/CFD), Abaqus (FEA), MATLAB/Simulink (system modeling).
+* **CAM (Computer-Aided Manufacturing):** Used to generate the toolpaths and instructions (like G-code) for manufacturing machines.
+    * **Examples:** Mastercam, Fusion 360 (which integrates CAD, CAE, and CAM), Siemens NX CAM.`;
+            }
+            
+            // --- NEW: Automated Maintenance ---
+            if (lowerPrompt.includes("automated maintenance") || lowerPrompt.includes("predictive maintenance")) {
+                 return `**Predictive Maintenance (PdM)** is a key part of "Industry 4.0" and automated maintenance.
+* **The Goal:** Instead of fixing things *after* they break (reactive) or on a schedule (preventive), PdM aims to predict *exactly* when a component will fail.
+* **How it works:**
+    1. **Sensors:** IoT sensors on machines (e.g., for vibration, temperature, acoustics) collect real-time data.
+    2. **AI Models:** Machine learning models are trained on this data to recognize patterns that precede a failure.
+    3. **Alerts:** When the AI detects a "failure" pattern, it alerts technicians to schedule maintenance *before* the breakdown occurs.
+* **Benefits:** Reduces downtime, lowers maintenance costs, and increases safety.`;
+            }
+
+            // --- NEW: CNC Machining ---
+            if (lowerPrompt.includes("cnc") || lowerPrompt.includes("computer numerical control")) {
+                return `**CNC (Computer Numerical Control) Machining** is a *subtractive* manufacturing process. Unlike 3D printing (additive), it starts with a block of material (a "workpiece") and removes material to create the final part.
+* **How it works:** A computer program (often **G-code**) controls high-speed cutting tools (like end mills and lathes) to precisely shape the part.
+* **Key Processes:**
+    * **Milling:** A rotating tool moves to cut material from a stationary workpiece. Used for flat and complex 3D shapes.
+    * **Turning (Lathe):** The workpiece rotates while a stationary cutting tool removes material. Used for cylindrical parts (like shafts and bolts).
+    * **Drilling & Tapping:** Creating holes and threads.
+* **Advantages:** High precision, excellent surface finish, and works with a wide range of strong materials (especially metals).`;
+            }
+            
+            // --- NEW: Heat Treatment ---
+            if (lowerPrompt.includes("heat treatment") || (lowerPrompt.includes("treatment") && lowerPrompt.includes("material"))) {
+                return `**Heat Treatment** is a group of controlled processes used to alter the physical, and sometimes chemical, properties of a material (usually metals). The goal is to make a material stronger, harder, or more ductile (less brittle).
+* **Annealing:** Softens a metal (by heating and slow cooling) to make it easier to work with or to relieve internal stresses.
+* **Quenching:** Rapidly cooling a hot metal (e.g., in water or oil) to "lock in" a very hard, but brittle, structure (martensite).
+* **Tempering:** Re-heating a *quenched* part to a lower temperature to reduce that brittleness and add toughness, while retaining most of the hardness.
+* **Case Hardening (Carburizing):** A process that hardens only the *surface* of a part while keeping the inner "core" tough. This is ideal for gears, which need a wear-resistant surface and a tough core to absorb shock.`;
+            }
+
+            // --- Specialty Topics (Additive/AI) ---
+            if (lowerPrompt.includes("additive manufacturing") || lowerPrompt.includes("3d printing")) {
+                return `**Additive Manufacturing (3D Printing)** is one of my special topics! It's a process of creating objects layer-by-layer from a digital (CAD) file. This is revolutionary for:
+* **Rapid Prototyping:** Quickly making a physical model of a design to test its form, fit, and function.
+* **Complex Geometries:** Creating intricate parts (like internal cooling channels or lattice structures) that are impossible to make with traditional machining.
+* **Customization:** Easily producing custom, one-off parts, such as patient-specific medical implants.
+* **On-Demand Parts:** Printing spare parts when and where they are needed, reducing the need for large physical inventories.`;
+            }
+
+            if (lowerPrompt.includes("ai") || lowerPrompt.includes("robotics") || lowerPrompt.includes("autonomous")) {
+                return `**AI and Robotics in Mechanical Industries** is my other specialty! This integration is transforming the field:
+* **Autonomous Robots (AMRs):** Unlike simple automated arms, AMRs use AI (like SLAM algorithms) to navigate, avoid obstacles, and move materials around smart factories without fixed tracks.
+* **Predictive Maintenance:** AI models analyze data from sensors on machinery to predict when a part might fail. This allows for maintenance *before* a breakdown occurs, saving time and money.
+* **Digital Twins:** A virtual replica of a physical system (like a factory or a wind turbine). AI is used to simulate performance, test changes, and optimize operations in the digital twin before applying them to the real world.
+* **Generative Design:** AI algorithms that generate thousands of high-performance, lightweight design options based on constraints (loads, materials, manufacturing methods) set by an engineer.`;
+            }
+
+            // --- NEW: General Manufacturing ---
+            if (lowerPrompt.includes("manufacturing") || lowerPrompt.includes("production")) {
+                return `**Manufacturing Processes** are the methods used to convert raw materials into finished goods. They are broadly categorized into:
+* **Forming/Shaping:** Changing the shape of a material without removing it (non-separating).
+    * **Casting:** Pouring molten metal into a mold and letting it cool.
+    * **Forging:** Shaping metal using localized compressive forces (hitting it with a hammer or press).
+    * **Rolling:** Passing material through rollers to reduce its thickness (e.g., making I-beams).
+    * **Extrusion:** Pushing material through a die of a specific cross-section.
+* **Machining (Subtractive):** Removing material to get the desired shape.
+    * (e.g., **CNC machining**, drilling, turning, grinding).
+* **Joining:** Assembling multiple parts.
+    * (e.g., **Welding**, brazing, soldering, bolting, rivets).
+* **Surface Treatment (Finishing):** Changing the surface properties.
+    * (e.g., **Heat Treatment**, painting, coating, polishing).
+* **Additive Manufacturing:** Building a part layer-by-layer.
+    * (e.g., **3D Printing**).`;
+            }
+
+            // --- Core Topics ---
+            if (lowerPrompt.includes("thermodynamics") || lowerPrompt.includes("thermal")) {
+                return `**Thermodynamics** is a core branch of mechanical engineering. It deals with heat, work, and energy, and their conversion. It's built on:
+* **The First Law:** Conservation of energy (energy cannot be created or destroyed, only change forms). This is the basis for analyzing engines and power plants.
+* **The Second Law:** Defines the direction of energy transfer and introduces the concept of **Entropy** (processes tend to move towards disorder). It explains why heat flows from hot to cold and sets the theoretical limit on the efficiency of any engine.
+* **Thermodynamic Cycles:** These describe the processes in engines, refrigerators, and power plants.
+    * **Otto cycle:** (Gasoline engines)
+    * **Diesel cycle:** (Diesel engines)
+    * **Rankine cycle:** (Steam power plants)
+    * **Brayton cycle:** (Gas turbines / Jet engines)`;
+            }
+
+            if (lowerPrompt.includes("fluid mechanics") || lowerPrompt.includes("fluid")) {
+                return `**Fluid Mechanics** is the study of fluids (liquids and gases) and the forces on them. Key concepts include:
+* **Bernoulli's Principle:** Relates fluid speed, pressure, and potential energy. It explains why an airplane wing generates lift.
+* **Viscosity:** A measure of a fluid's resistance to flow (e.g., honey is more viscous than water).
+* **Laminar vs. Turbulent Flow:** Describes whether fluid flow is smooth and orderly (laminar) or chaotic and irregular (turbulent).
+* **Pipe Flow:** Analyzing pressure drops and flow rates in pipes, essential for all plumbing and process engineering.
+* **Aerodynamics & Hydrodynamics:** Sub-fields focusing on the flow of air and water, respectively.`;
+            }
+
+            if (lowerPrompt.includes("strength of materials") || (lowerPrompt.includes("materials") && !lowerPrompt.includes("additive") && !lowerPrompt.includes("treatment"))) {
+                return `**Strength of Materials** (also called Mechanics of Materials) studies the behavior of solid objects under stress and strain. It helps engineers design structures that are safe and reliable. Core topics are:
+* **Stress & Strain:** Stress is the internal force per unit area ($\sigma = F/A$), and Strain is the measure of deformation ($\epsilon = \Delta L/L$). The relationship between them defines a material's properties.
+* **Beams:** Analyzing **bending moments** and **shear forces** in beams to prevent them from breaking or deflecting too much.
+* **Torsion:** Studying how shafts (like a driveshaft in a car) twist under load.
+* **Material Properties:** From a Stress-Strain curve, we find:
+    * **Elastic Modulus (Young's Modulus):** The material's stiffness.
+    * **Yield Strength:** The point at which the material starts to permanently deform.
+    * **Ultimate Tensile Strength:** The maximum stress the material can withstand before breaking.`;
+            }
+            
+            if (lowerPrompt.includes("engineering mechanics") || (lowerPrompt.includes("mechanics") && !lowerPrompt.includes("fluid"))) {
+                 return `**Engineering Mechanics** is foundational to all of mechanical engineering. It's broken into two main parts:
+* **Statics:** The study of objects at rest (in equilibrium). This is used to analyze forces on stationary structures like bridges, trusses, or building frames, ensuring they won't move or collapse. Key tools include **Free Body Diagrams**.
+* **Dynamics:** The study of objects in motion. This is essential for designing anything that moves, from a simple linkage to a car engine. Dynamics itself is often split into:
+    * **Kinematics:** The *geometry* of motion (position, velocity, acceleration).
+    * **Kinetics:** The study of the *forces* that *cause* motion.`;
+            }
+            
+            if (lowerPrompt.includes("kinematics") || lowerPrompt.includes("dynamics")) {
+                 return `**Kinematics and Dynamics of Machinery** (also called Theory of Machines) deals with the motion of machines.
+* **Kinematics:** Studies the *geometry* of motion (position, velocity, acceleration) without considering the forces that cause it. This is used to design mechanisms like linkages (e.g., a four-bar linkage), cams, and gear trains to achieve a desired output motion.
+* **Dynamics (Kinetics):** Studies the *forces* that cause motion. This is crucial for analyzing the forces on machine parts, understanding vibrations, balancing rotating machinery (like engines), and determining the power required to run a machine.`;
+            }
+            
+            if (lowerPrompt.includes("automotive")) {
+                return `**Automotive Engineering** is a broad field applying principles from all over mechanical engineering to vehicles. Key areas include:
+* **Internal Combustion Engines (ICEs):** Designing and optimizing Otto (gasoline) and Diesel cycles.
+* **Vehicle Dynamics:** How a vehicle handles, steers, brakes, and rides. This involves designing suspension systems, steering linkages, and analyzing weight transfer.
+* **Powertrain:** All the components that deliver power to the wheels: engine, transmission (manual, automatic, CVT), driveshaft, differential, and axles.
+* **Electric & Hybrid Vehicles (EVs/HEVs):** A rapidly growing field involving battery thermal management, electric motor design, and power electronics integration.`;
+            }
+
+            // --- Default Fallback Response ---
+            return "I'm sorry, I don't have pre-written information on that specific topic. Try asking about one of my core areas, like **Thermodynamics**, **Fluid Mechanics**, **Strength of Materials**, **CAD/CAE**, **Manufacturing**, **CNC**, **Additive Manufacturing**, or **AI in robotics**.";
+        }
+
+    </script>
+</body>
+</html>s
